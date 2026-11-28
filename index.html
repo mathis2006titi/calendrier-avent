@@ -561,7 +561,6 @@ function show(n,firstTime){
     if(isVideoUrl(d[3]))addVideo(d[3],d[1]);
     else{const i=el('img');i.src=d[3];i.alt=d[1]}
   }
-  el('p',d[2]);
   if(d[4]){
     const mediaUrl=String(d[4]).trim();
     if(isVideoUrl(mediaUrl))addVideo(mediaUrl,d[1]);
@@ -570,6 +569,7 @@ function show(n,firstTime){
       a.href=mediaUrl;a.target='_blank';a.rel='noopener';a.className='ext-link';
     }
   }
+  el('p',d[2]);
   el('div',S.sig,bx).className='sig';
   const row=el('div','',bx);row.className='row';
   const c=el('button','Fermer',row);c.className='b';
