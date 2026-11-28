@@ -486,6 +486,19 @@ function isToday(n){
 
 function el(t,txt,p){const e=document.createElement(t);if(txt!==undefined&&txt!==null)e.textContent=txt;(p||$('bx')).appendChild(e);return e}
 
+function isVideoUrl(url){return /\.(?:mp4|webm|ogg)(?:$|[?#])/i.test(String(url||''))||/^data:video\//i.test(String(url||''))}
+
+function addVideo(url,title){
+  const video=el('video','',$('bx'));
+  video.src=url;
+  video.controls=true;
+  video.playsInline=true;
+  video.preload='metadata';
+  video.style.cssText='display:block;width:100%;max-height:70vh;margin:1rem auto;border-radius:14px;background:#000';
+  video.setAttribute('aria-label',`Vidéo : ${title||'surprise'}`);
+  return video;
+}
+
 function applyTheme(){
   document.documentElement.dataset.theme=S.theme||'forest';
   $('title').textContent=S.title||'🎄 Calendrier de l’Avent 🎄';
@@ -544,19 +557,15 @@ function show(n,firstTime){
     stopMusic();
   }
 
-  if(d[3]){const i=el('img');i.src=d[3];i.alt=d[1]}
+  if(d[3]){
+    if(isVideoUrl(d[3]))addVideo(d[3],d[1]);
+    else{const i=el('img');i.src=d[3];i.alt=d[1]}
+  }
   el('p',d[2]);
   if(d[4]){
     const mediaUrl=String(d[4]).trim();
-    if(/\.mp4(?:$|[?#])/i.test(mediaUrl)){
-      const video=el('video','',bx);
-      video.src=mediaUrl;
-      video.controls=true;
-      video.playsInline=true;
-      video.preload='metadata';
-      video.style.cssText='display:block;width:100%;max-height:70vh;margin:1rem auto;border-radius:14px;background:#000';
-      video.setAttribute('aria-label',`Vidéo : ${d[1]||'surprise'}`);
-    }else{
+    if(isVideoUrl(mediaUrl))addVideo(mediaUrl,d[1]);
+    else{
       const a=el('a','🔗 Ouvrir la surprise',bx);
       a.href=mediaUrl;a.target='_blank';a.rel='noopener';a.className='ext-link';
     }
@@ -612,10 +621,10 @@ function edit(n){
   const af=el('input','',musBox);af.type='file';af.accept='audio/*';
   mus.onchange=()=>{musBox.style.display=mus.value==='custom'?'block':'none'};
 
-  el('label','Image (nom sur GitHub, URL ou fichier)');
-  const imgUrl=el('input');imgUrl.placeholder='Ex: photo1.jpg ou https://...';
+  el('label','Image ou vidéo MP4 (nom sur GitHub, URL ou fichier)');
+  const imgUrl=el('input');imgUrl.placeholder='Ex: photo1.jpg, video.mp4 ou https://...';
   imgUrl.value=(d[3]&&!d[3].startsWith('data:'))?d[3]:'';
-  const f=el('input');f.type='file';f.accept='image/*';
+  const f=el('input');f.type='file';f.accept='image/*,video/mp4,video/webm,video/ogg';
 
   el('label','Lien optionnel (Spotify, YouTube, carte cadeau…)');
   const lnk=el('input');lnk.placeholder='https://...';lnk.value=d[4]||'';
