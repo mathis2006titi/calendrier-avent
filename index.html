@@ -547,8 +547,19 @@ function show(n,firstTime){
   if(d[3]){const i=el('img');i.src=d[3];i.alt=d[1]}
   el('p',d[2]);
   if(d[4]){
-    const a=el('a','🔗 Ouvrir la surprise',bx);
-    a.href=d[4];a.target='_blank';a.rel='noopener';a.className='ext-link';
+    const mediaUrl=String(d[4]).trim();
+    if(/\.mp4(?:$|[?#])/i.test(mediaUrl)){
+      const video=el('video','',bx);
+      video.src=mediaUrl;
+      video.controls=true;
+      video.playsInline=true;
+      video.preload='metadata';
+      video.style.cssText='display:block;width:100%;max-height:70vh;margin:1rem auto;border-radius:14px;background:#000';
+      video.setAttribute('aria-label',`Vidéo : ${d[1]||'surprise'}`);
+    }else{
+      const a=el('a','🔗 Ouvrir la surprise',bx);
+      a.href=mediaUrl;a.target='_blank';a.rel='noopener';a.className='ext-link';
+    }
   }
   el('div',S.sig,bx).className='sig';
   const row=el('div','',bx);row.className='row';
